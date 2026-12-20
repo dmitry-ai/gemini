@@ -1,6 +1,7 @@
 # 2026-12-20 Dmitrii Fediuk https://github.com/dmitrii-fediuk
 # 2026-12-20 "Extract install_workspace CLI and make 🕮/Installation.md executable from a single URL": https://github.com/dmitry-ai/gemini/issues/6
 # 2026-12-20 "Exclude bytecode from staged skill_dir packages and split clone/prepare commands against PolicyEngine blocks": https://github.com/dmitry-ai/gemini/issues/7
+# 2026-12-20 "Rename url-sanitizer-guard skill to df-url and support in-place skill renames during installation": https://github.com/dmitry-ai/gemini/issues/8
 from __future__ import annotations
 from pathlib import Path
 import importlib.util
@@ -36,8 +37,10 @@ class InstallWorkspaceTests(unittest.TestCase):
 			(clone_dir / 'tests').mkdir(parents=True)
 			shutil.copy2(repo_root / 'tests' / 'test_gc_once.py', clone_dir / 'tests' / 'test_gc_once.py')
 			prep = inst.run_install(finalize=False, wd=wd, workspace=w)
-			self.assertTrue(any((ln.startswith('SKILL\tdf-autonomy\tskill_dir\t') for ln in prep)))
-			self.assertTrue(any((ln.startswith('SKILL\tdf-github\tcontent\t') for ln in prep)))
+			self.assertTrue(any((ln.startswith('SKILL\tdf-autonomy\tskill_dir\t') and ln.endswith('\t-') for ln in prep)))
+			self.assertTrue(any((ln.startswith('SKILL\tdf-github\tcontent\t') and ln.endswith('\t-') for ln in prep)))
+			self.assertTrue(any((ln.startswith('SKILL\tdf-url\tcontent\t') and ln.endswith('\turl-sanitizer-guard') for ln in prep)))
+			self.assertFalse(any((ln.startswith('SKILL\turl-sanitizer-guard\t') for ln in prep)))
 			self.assertEqual([], list((w / 'skills').rglob('*.pyc')))
 			self.assertEqual([], list((w / 'skills').rglob('__pycache__')))
 			gc_dst = wd / '.df_gc' / 'gc_once.py'

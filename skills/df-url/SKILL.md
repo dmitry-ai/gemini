@@ -1,8 +1,8 @@
 ---
-name: url-sanitizer-guard
+name: df-url
 description: Prevents Gemini Web post-processor URL-sanitizer from mangling filenames, dotted identifiers, and unverified links into invalid URL tokens or Google Search wrappers. Use whenever formatting chat responses that mention filenames with extensions (.py, .md, .rs, .sh, .lk, .io, .json), dotted class or module attributes (Class.method, module.attr), or URLs and GitHub links obtained via git clone, bash, or uploaded files rather than google:search or google:browse.
 ---
-# url-sanitizer-guard
+# df-url
 
 Protects Markdown responses in Gemini Web from post-processing corruption where ungrounded links are rewritten to Google Search URLs and dotted tokens (`Foo.py`, `388.md`, `Model.build`, `msvcrt.LK`) are stripped as invalid domain names into `[invalid URL]`.
 

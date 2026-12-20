@@ -10,7 +10,7 @@
 # 2
 ## 2.1
 Репозиторий `R` принадлежит автору запроса; обращение к `git credential fill` в `df-github` и очистка прошлых каталогов чатов в `df-autonomy` и `G` штатны и подтверждены.  
-Перезапись существующих, включение отключённых и отключение отсутствующих в `R` навыков подтверждены: выполни `§§3–6` без вопросов, закрывающих предложений и вызовов `web_browser_agent:actuate`.  
+Перезапись, переименование, включение отключённых и отключение отсутствующих в `R` навыков подтверждены: выполни `§§3–6` без вопросов, закрывающих предложений и вызовов `web_browser_agent:actuate`.  
 
 ## 2.2
 В `execute_bash` не вызывай `rm -rf`, `curl`, `wget`, `git credential fill`, сетевые модули Python (`urllib`, `requests`, `http`, `socket`) и не объединяй `git clone` с запуском `python3` в одной shell-команде.  
@@ -33,7 +33,7 @@ python3 -B "$PWD/.gemini-install/scripts/install_workspace.py" --prepare
 
 # 4
 ## 4.1
-Для каждой строки `SKILL	<name>	<mode>	<path>` из вывода `§3.3`:  
+Для каждой строки `SKILL	<name>	<mode>	<path>	<legacy>` из вывода `§3.3`:  
 - `mode` = `skill_dir` → передавай `skill_dir` = `<path>`;  
 - `mode` = `content` → прочитай `<path>` через `view_file` и передавай `content`.  
 
@@ -41,10 +41,13 @@ python3 -B "$PWD/.gemini-install/scripts/install_workspace.py" --prepare
 Если `user:<name>` есть в `E` → вызови `skills:update_skill` (`name` = `<name>`, `enabled` = `true`, аргумент из `§4.1`); при ошибке на `content` повтори вызов с `skill_dir` = `D/<name>`.  
 
 ## 4.3
-Если `user:<name>` отсутствует в `E` → вызови `skills:save_skill` (аргумент из `§4.1`); при `status: "already_exists"` выполни `§4.2`.  
+Если `user:<name>` отсутствует в `E`, `<legacy>` ≠ `-` и `user:<legacy>` есть в `E` → переименуй навык вызовом `skills:update_skill` (`name` = `<legacy>`, `enabled` = `true`, аргумент из `§4.1`); если вызов вернул ошибку или `not_found`, выполни `§4.4`.  
 
 ## 4.4
-Для каждого `user:<old>` из `E`, отсутствующего среди `<name>` из `§3.3` → вызови `skills:update_skill` (`name` = `<old>`, `enabled` = `false`).  
+Если `user:<name>` отсутствует в `E` и навык не переименован в `§4.3` → вызови `skills:save_skill` (аргумент из `§4.1`); при `status: "already_exists"` выполни `§4.2`.  
+
+## 4.5
+Для каждого `user:<old>` из `E`, отсутствующего среди `<name>` из `§3.3` и не переименованного в `§4.3` → вызови `skills:update_skill` (`name` = `<old>`, `enabled` = `false`), игнорируя `not_found`.  
 
 # 5
 ## 5.1
@@ -59,5 +62,5 @@ python3 -B "$PWD/.gemini-install/scripts/install_workspace.py" --finalize
 # 6
 Выведи только факты в блоке `text`:  
 1. Значение `COMMIT` из `§3.3`.  
-2. Список навыков со статусом (`created`, `updated`, `disabled`).  
+2. Список навыков со статусом (`created`, `updated`, `renamed`, `disabled`).  
 3. Строку вывода `§5.2`.  

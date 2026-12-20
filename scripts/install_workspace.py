@@ -1,6 +1,7 @@
 # 2026-12-20 Dmitrii Fediuk https://github.com/dmitrii-fediuk
 # 2026-12-20 "Extract install_workspace CLI and make 🕮/Installation.md executable from a single URL": https://github.com/dmitry-ai/gemini/issues/6
 # 2026-12-20 "Exclude bytecode from staged skill_dir packages and split clone/prepare commands against PolicyEngine blocks": https://github.com/dmitry-ai/gemini/issues/7
+# 2026-12-20 "Rename url-sanitizer-guard skill to df-url and support in-place skill renames during installation": https://github.com/dmitry-ai/gemini/issues/8
 from __future__ import annotations
 from pathlib import Path
 import argparse
@@ -13,6 +14,7 @@ CHAT_DIR_RE = re.compile('^c_[0-9a-f]{16}$')
 CLONE_DIR_NAME = '.gemini-install'
 DEFAULT_WD = Path('/working_dir')
 IGNORE_PATTERNS = ('__pycache__', '*.pyc', '*.pyo')
+SKILL_RENAMES = {'df-url': 'url-sanitizer-guard'}
 # @used-by :func:`run_install()`
 def _finalize_workspace(eff_wd: Path, eff_w: Path) -> list[str]:
 	gc_path = eff_wd / '.df_gc' / 'gc_once.py'
@@ -55,7 +57,8 @@ def _prepare_workspace(eff_w: Path) -> list[str]:
 		files = [f for f in sorted(sdir.rglob('*')) if f.is_file()]
 		mode = 'skill_dir' if 1 < len(files) else 'content'
 		path = sdir if 'skill_dir' == mode else sdir / 'SKILL.md'
-		lines.append(f'SKILL\t{sdir.name}\t{mode}\t{path}')
+		legacy = SKILL_RENAMES.get(sdir.name, '-')
+		lines.append(f'SKILL\t{sdir.name}\t{mode}\t{path}\t{legacy}')
 	lines.append(f'GC_SOURCE\t{clone_dir / "skills" / "df-autonomy" / "scripts" / "gc_once.py"}')
 	return lines
 # @used-by :func:`_prepare_workspace()`
