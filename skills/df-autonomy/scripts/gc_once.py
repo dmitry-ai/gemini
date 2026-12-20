@@ -1,5 +1,6 @@
 # 2026-12-20 Dmitrii Fediuk https://github.com/dmitrii-fediuk
 # 2026-12-20 "Add Turn-1 new-chat workspace garbage collector and behavioral test suite": https://github.com/dmitry-ai/gemini/issues/3
+# 2026-12-20 "Run live Turn-1 workspace cleanup during installation finalize and report actual GC and free disk metrics": https://github.com/dmitry-ai/gemini/issues/9
 from __future__ import annotations
 from pathlib import Path
 import fcntl
@@ -91,6 +92,12 @@ def _purge_intermediate_in_chat(chat_dir: Path) -> int:
 		else:
 			r += _remove_path(child)
 	return r
+# @used-by :func:`_run_birth_check_and_sweep()`
+def _record_sweep_stats(state: dict, cid: str, cleaned: int, freed: int) -> None:
+	state['last_gc_at_utc'] = int(time.time())
+	state['last_gc_chat'] = cid
+	state['last_gc_cleaned_chats'] = cleaned
+	state['last_gc_freed_mb'] = round(freed / (1024 * 1024), 2)
 # @used-by :func:`_purge_artifacts_dir()`
 # @used-by :func:`_purge_intermediate_in_chat()`
 def _remove_path(target: Path) -> int:
@@ -110,7 +117,7 @@ def _run_birth_check_and_sweep(eff_wd: Path, eff_cwd: Path, state_file: Path, st
 	seen = set(state.get('seen_chats') or ())
 	max_seen_ns = int(state.get('max_ctime_ns') or 0)
 	new_birth = _is_new_birth(eff_cwd, all_chats, seen, max_seen_ns)
-	seen.add(eff_cwd.name)
+	seen.update(all_chats)
 	state['max_ctime_ns'] = max([max_seen_ns, *all_chats.values()])
 	state['seen_chats'] = sorted(seen)
 	sentinel.touch(exist_ok=True)
@@ -119,8 +126,7 @@ def _run_birth_check_and_sweep(eff_wd: Path, eff_cwd: Path, state_file: Path, st
 		r = 'SKIP: existing_or_non_newest_chat'
 	else:
 		cleaned, freed = _sweep_siblings(eff_wd, all_chats, eff_cwd.name)
-		state['last_gc_at_utc'] = int(time.time())
-		state['last_gc_chat'] = eff_cwd.name
+		_record_sweep_stats(state, eff_cwd.name, cleaned, freed)
 		_write_state(state_file, state)
 		r = f'GC_OK: cleaned_chats={cleaned} freed_mb={freed / (1024 * 1024):.2f}'
 	return r

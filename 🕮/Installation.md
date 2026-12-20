@@ -20,7 +20,7 @@
 Загрузи через `lookup_skills`: `system:skill-creator`, `system:skill-updater` и все навыки из `E`.  
 
 ## 3.2
-Выполни отдельным вызовом `execute_bash` (`Cwd` = `W`):  
+Если каталог `C` ещё не создан, выполни отдельным вызовом `execute_bash` (`Cwd` = `W`):  
 ```bash
 GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/dmitry-ai/gemini.git "$PWD/.gemini-install"
 ```
@@ -63,4 +63,4 @@ python3 -B "$PWD/.gemini-install/scripts/install_workspace.py" --finalize
 Выведи только факты в блоке `text`:  
 1. Значение `COMMIT` из `§3.3`.  
 2. Список навыков со статусом (`created`, `updated`, `renamed`, `disabled`).  
-3. Строку вывода `§5.2`.  
+3. Строки вывода `§5.2`.  
