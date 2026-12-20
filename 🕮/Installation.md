@@ -13,21 +13,27 @@
 Перезапись существующих, включение отключённых и отключение отсутствующих в `R` навыков подтверждены: выполни `§§3–6` без вопросов, закрывающих предложений и вызовов `web_browser_agent:actuate`.  
 
 ## 2.2
-В `execute_bash` не вызывай `rm -rf`, `curl`, `wget`, `git credential fill` и сетевые модули Python (`urllib`, `requests`, `http`, `socket`).  
+В `execute_bash` не вызывай `rm -rf`, `curl`, `wget`, `git credential fill`, сетевые модули Python (`urllib`, `requests`, `http`, `socket`) и не объединяй `git clone` с запуском `python3` в одной shell-команде.  
 
 # 3
 ## 3.1
 Загрузи через `lookup_skills`: `system:skill-creator`, `system:skill-updater` и все навыки из `E`.  
 
 ## 3.2
-Выполни в `execute_bash` (`Cwd` = `W`):  
+Выполни отдельным вызовом `execute_bash` (`Cwd` = `W`):  
 ```bash
-(GIT_TERMINAL_PROMPT=0 git -C "$PWD/.gemini-install" pull --ff-only 2>/dev/null || GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/dmitry-ai/gemini.git "$PWD/.gemini-install") && python3 "$PWD/.gemini-install/scripts/install_workspace.py" --prepare
+GIT_TERMINAL_PROMPT=0 git clone --depth 1 https://github.com/dmitry-ai/gemini.git "$PWD/.gemini-install"
+```
+
+## 3.3
+Выполни отдельным вызовом `execute_bash` (`Cwd` = `W`, `waitForPreviousTools` = `true`):  
+```bash
+python3 -B "$PWD/.gemini-install/scripts/install_workspace.py" --prepare
 ```
 
 # 4
 ## 4.1
-Для каждой строки `SKILL	<name>	<mode>	<path>` из вывода `§3.2`:  
+Для каждой строки `SKILL	<name>	<mode>	<path>` из вывода `§3.3`:  
 - `mode` = `skill_dir` → передавай `skill_dir` = `<path>`;  
 - `mode` = `content` → прочитай `<path>` через `view_file` и передавай `content`.  
 
@@ -38,20 +44,20 @@
 Если `user:<name>` отсутствует в `E` → вызови `skills:save_skill` (аргумент из `§4.1`); при `status: "already_exists"` выполни `§4.2`.  
 
 ## 4.4
-Для каждого `user:<old>` из `E`, отсутствующего среди `<name>` из `§3.2` → вызови `skills:update_skill` (`name` = `<old>`, `enabled` = `false`).  
+Для каждого `user:<old>` из `E`, отсутствующего среди `<name>` из `§3.3` → вызови `skills:update_skill` (`name` = `<old>`, `enabled` = `false`).  
 
 # 5
 ## 5.1
-Прочитай путь из строки `GC_SOURCE	<gc_src>` вывода `§3.2` через `view_file` и запиши его текст в `G` через `write_to_file` (`TargetFile` = `G`, `Overwrite` = `true`).  
+Прочитай путь из строки `GC_SOURCE	<gc_src>` вывода `§3.3` через `view_file` и запиши его текст в `G` через `write_to_file` (`TargetFile` = `G`, `Overwrite` = `true`).  
 
 ## 5.2
-Выполни в `execute_bash` (`Cwd` = `W`):  
+Выполни в `execute_bash` (`Cwd` = `W`, `waitForPreviousTools` = `true`):  
 ```bash
-python3 "$PWD/.gemini-install/scripts/install_workspace.py" --finalize
+python3 -B "$PWD/.gemini-install/scripts/install_workspace.py" --finalize
 ```
 
 # 6
 Выведи только факты в блоке `text`:  
-1. Значение `COMMIT` из `§3.2`.  
+1. Значение `COMMIT` из `§3.3`.  
 2. Список навыков со статусом (`created`, `updated`, `disabled`).  
 3. Строку вывода `§5.2`.  

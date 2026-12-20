@@ -1,5 +1,6 @@
 # 2026-12-20 Dmitrii Fediuk https://github.com/dmitrii-fediuk
 # 2026-12-20 "Extract install_workspace CLI and make 🕮/Installation.md executable from a single URL": https://github.com/dmitry-ai/gemini/issues/6
+# 2026-12-20 "Exclude bytecode from staged skill_dir packages and split clone/prepare commands against PolicyEngine blocks": https://github.com/dmitry-ai/gemini/issues/7
 from __future__ import annotations
 from pathlib import Path
 import importlib.util
@@ -29,11 +30,16 @@ class InstallWorkspaceTests(unittest.TestCase):
 			w = wd / 'c_2222222222222222'
 			clone_dir = w / '.gemini-install'
 			shutil.copytree(repo_root / 'skills', clone_dir / 'skills')
+			pycache = clone_dir / 'skills' / 'df-autonomy' / 'scripts' / '__pycache__'
+			pycache.mkdir(parents=True, exist_ok=True)
+			(pycache / 'gc_once.cpython-311.pyc').write_bytes(b'\x00\x01')
 			(clone_dir / 'tests').mkdir(parents=True)
 			shutil.copy2(repo_root / 'tests' / 'test_gc_once.py', clone_dir / 'tests' / 'test_gc_once.py')
 			prep = inst.run_install(finalize=False, wd=wd, workspace=w)
 			self.assertTrue(any((ln.startswith('SKILL\tdf-autonomy\tskill_dir\t') for ln in prep)))
 			self.assertTrue(any((ln.startswith('SKILL\tdf-github\tcontent\t') for ln in prep)))
+			self.assertEqual([], list((w / 'skills').rglob('*.pyc')))
+			self.assertEqual([], list((w / 'skills').rglob('__pycache__')))
 			gc_dst = wd / '.df_gc' / 'gc_once.py'
 			gc_dst.parent.mkdir(parents=True, exist_ok=True)
 			shutil.copy2(clone_dir / 'skills' / 'df-autonomy' / 'scripts' / 'gc_once.py', gc_dst)

@@ -1,5 +1,6 @@
 # 2026-12-20 Dmitrii Fediuk https://github.com/dmitrii-fediuk
 # 2026-12-20 "Extract install_workspace CLI and make 🕮/Installation.md executable from a single URL": https://github.com/dmitry-ai/gemini/issues/6
+# 2026-12-20 "Exclude bytecode from staged skill_dir packages and split clone/prepare commands against PolicyEngine blocks": https://github.com/dmitry-ai/gemini/issues/7
 from __future__ import annotations
 from pathlib import Path
 import argparse
@@ -11,6 +12,7 @@ import sys
 CHAT_DIR_RE = re.compile('^c_[0-9a-f]{16}$')
 CLONE_DIR_NAME = '.gemini-install'
 DEFAULT_WD = Path('/working_dir')
+IGNORE_PATTERNS = ('__pycache__', '*.pyc', '*.pyo')
 # @used-by :func:`run_install()`
 def _finalize_workspace(eff_wd: Path, eff_w: Path) -> list[str]:
 	gc_path = eff_wd / '.df_gc' / 'gc_once.py'
@@ -47,7 +49,7 @@ def _prepare_workspace(eff_w: Path) -> list[str]:
 	dst = eff_w / 'skills'
 	if dst.exists():
 		shutil.rmtree(dst)
-	shutil.copytree(clone_dir / 'skills', dst)
+	shutil.copytree(clone_dir / 'skills', dst, ignore=shutil.ignore_patterns(*IGNORE_PATTERNS))
 	lines = [f'COMMIT\t{_read_short_sha(clone_dir)}']
 	for sdir in sorted((p for p in dst.iterdir() if p.is_dir())):
 		files = [f for f in sorted(sdir.rglob('*')) if f.is_file()]
@@ -67,7 +69,7 @@ def _read_short_sha(clone_dir: Path) -> str:
 # @used-by :func:`_prepare_workspace()`
 def _verify_repo_tests(clone_dir: Path) -> None:
 	tests_dir = clone_dir / 'tests'
-	proc = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', str(tests_dir), '-p', 'test_*.py'], capture_output=True, text=True, check=False)
+	proc = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', str(tests_dir), '-p', 'test_*.py'], capture_output=True, text=True, check=False)
 	if 0 != proc.returncode:
 		raise RuntimeError(f'Unit tests failed:\n{proc.stderr}')
 # @used-by 🕮/Installation.md
